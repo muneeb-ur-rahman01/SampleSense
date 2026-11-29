@@ -1,0 +1,358 @@
+{
+  "modelVersion": "hemo-risk-v1-8d7e2152",
+  "algorithm": "RandomForest + sigmoid calibration",
+  "targetDefinition": "Rule-derived specimen label: ThresholdExceeded if any order's HEMOLYSIS_INDEX >= its orderable's redraw threshold. NOT a verified laboratory rejection.",
+  "featureSetVersion": "fs-v1",
+  "contractVersion": "v1",
+  "isCalibrated": true,
+  "trainedAt": "2026-11-23T23:42:05+00:00",
+  "artifactSha256": "8d7e2152305f6855cca4d2090b1a980739b1db58c1070f7e72b282a33ed0eb98",
+  "metrics": {
+    "split": {
+      "trainDays": [
+        1,
+        21
+      ],
+      "validationDays": [
+        22,
+        26
+      ],
+      "testDays": [
+        27,
+        31
+      ]
+    },
+    "test": {
+      "n": 6872,
+      "positives": 157,
+      "prevalence": 0.022846332945285215,
+      "prAuc": {
+        "value": 0.07006697858605865,
+        "ci95": [
+          0.053615951857991236,
+          0.09869149130601863
+        ]
+      },
+      "rocAuc": 0.7353657321995153,
+      "brier": 0.021978199256866265,
+      "brierSkillScore": 0.015506759432236783,
+      "ece": 0.007192086069680897,
+      "atDecisionThreshold": {
+        "threshold": 0.061223,
+        "precision": 0.10476190476190476,
+        "recall": 0.14012738853503184,
+        "f1": 0.11989100817438691,
+        "confusionMatrix": {
+          "tn": 6527,
+          "fp": 188,
+          "fn": 135,
+          "tp": 22
+        },
+        "flaggedShare": 0.030558789289871945
+      },
+      "riskLevels": [
+        {
+          "level": "Low",
+          "n": 5537,
+          "share": 0.8057334109429569,
+          "observedRate": 0.013003431461080007
+        },
+        {
+          "level": "Medium",
+          "n": 1119,
+          "share": 0.1628346915017462,
+          "observedRate": 0.05361930294906166
+        },
+        {
+          "level": "High",
+          "n": 216,
+          "share": 0.03143189755529686,
+          "observedRate": 0.11574074074074074
+        }
+      ]
+    },
+    "thresholdOnlyBaselineTestPrAuc": {
+      "value": 0.04694893846445379,
+      "ci95": [
+        0.03648868798729965,
+        0.0659251946563463
+      ]
+    },
+    "validationComparison": {
+      "ThresholdOnlyBaseline": {
+        "validationPrAuc": 0.03582656210382501,
+        "validationRocAuc": 0.6653849651803347,
+        "patientGroupedCvPrAuc": {
+          "mean": 0.04226997729874887,
+          "std": 0.002370040641509959
+        }
+      },
+      "LogisticRegression": {
+        "validationPrAuc": 0.058196489061519044,
+        "validationRocAuc": 0.7266656272736721
+      },
+      "DecisionTree": {
+        "validationPrAuc": 0.04977159821705446,
+        "validationRocAuc": 0.7054776010809688
+      },
+      "RandomForest": {
+        "validationPrAuc": 0.06128618826892437,
+        "validationRocAuc": 0.7297695146034715,
+        "patientGroupedCvPrAuc": {
+          "mean": 0.07019800941187504,
+          "std": 0.007499264162382953
+        }
+      },
+      "GradientBoosting": {
+        "validationPrAuc": 0.05288933097764398,
+        "validationRocAuc": 0.6920200602847937
+      }
+    },
+    "decisions": {
+      "beatsNoSkill": true,
+      "beatsThresholdOnlyBaseline": true,
+      "isCalibrated": true,
+      "redrawFlagSupported": false
+    },
+    "riskCutoffs": {
+      "medium": 0.019750237545812406,
+      "high": 0.05925071263743722
+    }
+  },
+  "notes": "Test PR-AUC 0.070 (95% CI 0.054-0.099) vs no-skill 0.023 and threshold-only baseline 0.047. Beats no-skill with 95% confidence. Better than the threshold-only baseline. Probabilities calibrated on validation (ECE <= 0.01 on test). Redraw yes/no flag disabled: at the best threshold precision 10% and recall 14% (minimum 20%/20%); returned as Unknown. Use the risk level, whose observed rates are reported per level. Target is rule-derived (HI >= threshold), not verified rejection. Use as decision support only.",
+  "testFull": {
+    "n": 6872,
+    "positives": 157,
+    "prevalence": 0.022846332945285215,
+    "prAuc": {
+      "value": 0.07006697858605865,
+      "ci95": [
+        0.053615951857991236,
+        0.09869149130601863
+      ]
+    },
+    "prAucNoSkillBaseline": 0.022846332945285215,
+    "rocAuc": 0.7353657321995153,
+    "brier": 0.021978199256866265,
+    "brierNoSkillBaseline": 0.022324378016238388,
+    "brierSkillScore": 0.015506759432236783,
+    "ece": 0.007192086069680897,
+    "reliability": [
+      {
+        "n": 688,
+        "meanPredicted": 0.00996,
+        "observedRate": 0.00145
+      },
+      {
+        "n": 688,
+        "meanPredicted": 0.01101,
+        "observedRate": 0.00872
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01179,
+        "observedRate": 0.00728
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01258,
+        "observedRate": 0.01601
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01345,
+        "observedRate": 0.01601
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01447,
+        "observedRate": 0.02038
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01585,
+        "observedRate": 0.01747
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01797,
+        "observedRate": 0.01747
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.02248,
+        "observedRate": 0.04512
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.05865,
+        "observedRate": 0.0786
+      }
+    ],
+    "atDecisionThreshold": {
+      "threshold": 0.061223,
+      "precision": 0.10476190476190476,
+      "recall": 0.14012738853503184,
+      "f1": 0.11989100817438691,
+      "confusionMatrix": {
+        "tn": 6527,
+        "fp": 188,
+        "fn": 135,
+        "tp": 22
+      },
+      "flaggedShare": 0.030558789289871945
+    },
+    "riskLevels": [
+      {
+        "level": "Low",
+        "n": 5537,
+        "share": 0.8057334109429569,
+        "observedRate": 0.013003431461080007
+      },
+      {
+        "level": "Medium",
+        "n": 1119,
+        "share": 0.1628346915017462,
+        "observedRate": 0.05361930294906166
+      },
+      {
+        "level": "High",
+        "n": 216,
+        "share": 0.03143189755529686,
+        "observedRate": 0.11574074074074074
+      }
+    ]
+  },
+  "thresholdOnlyBaselineTestFull": {
+    "n": 6872,
+    "positives": 157,
+    "prevalence": 0.022846332945285215,
+    "prAuc": {
+      "value": 0.04694893846445379,
+      "ci95": [
+        0.03648868798729965,
+        0.0659251946563463
+      ]
+    },
+    "prAucNoSkillBaseline": 0.022846332945285215,
+    "rocAuc": 0.6813185614486058,
+    "brier": 0.021969300086428112,
+    "brierNoSkillBaseline": 0.022324378016238388,
+    "brierSkillScore": 0.015905389594818686,
+    "ece": 0.00457855262415743,
+    "reliability": [
+      {
+        "n": 688,
+        "meanPredicted": 0.00151,
+        "observedRate": 0.0
+      },
+      {
+        "n": 688,
+        "meanPredicted": 0.00661,
+        "observedRate": 0.01308
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01669,
+        "observedRate": 0.01747
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01669,
+        "observedRate": 0.01747
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01669,
+        "observedRate": 0.01456
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01669,
+        "observedRate": 0.02038
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01669,
+        "observedRate": 0.01892
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.01669,
+        "observedRate": 0.02329
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.0261,
+        "observedRate": 0.03639
+      },
+      {
+        "n": 687,
+        "meanPredicted": 0.05564,
+        "observedRate": 0.06696
+      }
+    ]
+  },
+  "permutationImportanceValidation": [
+    {
+      "feature": "log_min_threshold",
+      "meanDecreaseInPrAuc": 0.010171410382108148
+    },
+    {
+      "feature": "n_low_threshold",
+      "meanDecreaseInPrAuc": 0.008447242072395472
+    },
+    {
+      "feature": "nursing_unit",
+      "meanDecreaseInPrAuc": 0.0040681075176979805
+    },
+    {
+      "feature": "orderables",
+      "meanDecreaseInPrAuc": 0.003282594268874195
+    },
+    {
+      "feature": "medical_service",
+      "meanDecreaseInPrAuc": 0.002901096309653088
+    },
+    {
+      "feature": "collector_log_n",
+      "meanDecreaseInPrAuc": 0.0025727632526321626
+    },
+    {
+      "feature": "n_orders",
+      "meanDecreaseInPrAuc": 0.0022944678566014067
+    },
+    {
+      "feature": "collector_prior_rate",
+      "meanDecreaseInPrAuc": 0.0008470079907303529
+    },
+    {
+      "feature": "hour_sin",
+      "meanDecreaseInPrAuc": 0.0007684351517669704
+    },
+    {
+      "feature": "encounter_type",
+      "meanDecreaseInPrAuc": 6.124306024288678e-05
+    },
+    {
+      "feature": "specimen_type",
+      "meanDecreaseInPrAuc": -4.600250148278917e-06
+    },
+    {
+      "feature": "age_category",
+      "meanDecreaseInPrAuc": -2.032017029473393e-05
+    },
+    {
+      "feature": "sex",
+      "meanDecreaseInPrAuc": -6.212250468131398e-05
+    },
+    {
+      "feature": "hour_cos",
+      "meanDecreaseInPrAuc": -7.723094628470927e-05
+    },
+    {
+      "feature": "age_years",
+      "meanDecreaseInPrAuc": -0.0035077195159842686
+    }
+  ]
+}

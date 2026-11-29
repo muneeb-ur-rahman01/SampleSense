@@ -1,0 +1,123 @@
+{
+  "modelVersion": "hemo-risk-v1-8d7e2152",
+  "algorithm": "RandomForest + sigmoid calibration",
+  "targetDefinition": "Rule-derived specimen label: ThresholdExceeded if any order's HEMOLYSIS_INDEX >= its orderable's redraw threshold. NOT a verified laboratory rejection.",
+  "featureSetVersion": "fs-v1",
+  "contractVersion": "v1",
+  "isCalibrated": true,
+  "trainedAt": "2026-11-23T23:42:05+00:00",
+  "artifactSha256": "8d7e2152305f6855cca4d2090b1a980739b1db58c1070f7e72b282a33ed0eb98",
+  "metrics": {
+    "split": {
+      "trainDays": [
+        1,
+        21
+      ],
+      "validationDays": [
+        22,
+        26
+      ],
+      "testDays": [
+        27,
+        31
+      ]
+    },
+    "test": {
+      "n": 6872,
+      "positives": 157,
+      "prevalence": 0.022846332945285215,
+      "prAuc": {
+        "value": 0.07006697858605865,
+        "ci95": [
+          0.053615951857991236,
+          0.09869149130601863
+        ]
+      },
+      "rocAuc": 0.7353657321995153,
+      "brier": 0.021978199256866265,
+      "brierSkillScore": 0.015506759432236783,
+      "ece": 0.007192086069680897,
+      "atDecisionThreshold": {
+        "threshold": 0.061223,
+        "precision": 0.10476190476190476,
+        "recall": 0.14012738853503184,
+        "f1": 0.11989100817438691,
+        "confusionMatrix": {
+          "tn": 6527,
+          "fp": 188,
+          "fn": 135,
+          "tp": 22
+        },
+        "flaggedShare": 0.030558789289871945
+      },
+      "riskLevels": [
+        {
+          "level": "Low",
+          "n": 5537,
+          "share": 0.8057334109429569,
+          "observedRate": 0.013003431461080007
+        },
+        {
+          "level": "Medium",
+          "n": 1119,
+          "share": 0.1628346915017462,
+          "observedRate": 0.05361930294906166
+        },
+        {
+          "level": "High",
+          "n": 216,
+          "share": 0.03143189755529686,
+          "observedRate": 0.11574074074074074
+        }
+      ]
+    },
+    "thresholdOnlyBaselineTestPrAuc": {
+      "value": 0.04694893846445379,
+      "ci95": [
+        0.03648868798729965,
+        0.0659251946563463
+      ]
+    },
+    "validationComparison": {
+      "ThresholdOnlyBaseline": {
+        "validationPrAuc": 0.03582656210382501,
+        "validationRocAuc": 0.6653849651803347,
+        "patientGroupedCvPrAuc": {
+          "mean": 0.04226997729874887,
+          "std": 0.002370040641509959
+        }
+      },
+      "LogisticRegression": {
+        "validationPrAuc": 0.058196489061519044,
+        "validationRocAuc": 0.7266656272736721
+      },
+      "DecisionTree": {
+        "validationPrAuc": 0.04977159821705446,
+        "validationRocAuc": 0.7054776010809688
+      },
+      "RandomForest": {
+        "validationPrAuc": 0.06128618826892437,
+        "validationRocAuc": 0.7297695146034715,
+        "patientGroupedCvPrAuc": {
+          "mean": 0.07019800941187504,
+          "std": 0.007499264162382953
+        }
+      },
+      "GradientBoosting": {
+        "validationPrAuc": 0.05288933097764398,
+        "validationRocAuc": 0.6920200602847937
+      }
+    },
+    "decisions": {
+      "beatsNoSkill": true,
+      "beatsThresholdOnlyBaseline": true,
+      "isCalibrated": true,
+      "redrawFlagSupported": false
+    },
+    "riskCutoffs": {
+      "medium": 0.019750237545812406,
+      "high": 0.05925071263743722
+    }
+  },
+  "notes": "Test PR-AUC 0.070 (95% CI 0.054-0.099) vs no-skill 0.023 and threshold-only baseline 0.047. Beats no-skill with 95% confidence. Better than the threshold-only baseline. Probabilities calibrated on validation (ECE <= 0.01 on test). Redraw yes/no flag disabled: at the best threshold precision 10% and recall 14% (minimum 20%/20%); returned as Unknown. Use the risk level, whose observed rates are reported per level. Target is rule-derived (HI >= threshold), not verified rejection. Use as decision support only."
+}

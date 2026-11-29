@@ -1,0 +1,110 @@
+@if (specimen.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
+@if (loadError()) { <p class="error-text">{{ loadError() }}</p> }
+
+@if (specimen.value(); as s) {
+  <app-page-header [title]="'Specimen ' + s.specimenCode"
+    [subtitle]="s.encounterType + ' · ' + s.nursingUnit + ' · ' + s.medicalService">
+    <a mat-button routerLink="/specimens"><mat-icon>arrow_back</mat-icon> Specimens</a>
+    <button mat-stroked-button (click)="refresh()"><mat-icon>refresh</mat-icon> Refresh</button>
+  </app-page-header>
+
+  @if (s.hasSourceDataConflict) {
+    <div class="warn-note">Source data conflict: the imported dataset contained differing values for this specimen.
+      The most frequent value was kept. See the cleaning report for details.</div>
+  }
+
+  <!-- Three separate statuses, never merged. -->
+  <section class="status-row">
+    <div class="status-box">
+      <div class="label">Rule-derived hemolysis status</div>
+      <app-status-chip kind="hemolysis" [value]="s.hemolysisBasedStatus" />
+      <div class="hint">Any order with HI ≥ its threshold. Not a laboratory rejection.</div>
+    </div>
+    <div class="status-box">
+      <div class="label">Verified laboratory outcome</div>
+      <app-status-chip kind="outcome" [value]="s.actualOutcome.status" />
+      @if (s.actualOutcome.status) {
+        <div class="hint">By {{ s.actualOutcome.verifiedByName ?? 'unknown user' }} · {{ s.actualOutcome.verifiedAt | date: 'medium' }}
+          @if (s.actualOutcome.reason) { <br />Reason: {{ s.actualOutcome.reason }} }</div>
+      } @else { <div class="hint">No verified outcome recorded.</div> }
+    </div>
+    <div class="status-box">
+      <div class="label">Latest ML prediction</div>
+      @if (predictions.value()?.items?.[0]; as p) {
+        @if (p.predictionStatus === 'Completed') { <app-status-chip kind="risk" [value]="p.predictedRiskLevel" /> }
+        @else { <app-status-chip kind="prediction" [value]="p.predictionStatus" /> }
+        <div class="hint">{{ p.requestedAt | date: 'medium' }} · model {{ p.modelVersion ?? '—' }}</div>
+      } @else { <span class="muted">None requested</span> }
+    </div>
+  </section>
+
+  <div class="panel">
+    <h3>Collection details</h3>
+    <div class="kv-grid">
+      <div><div class="k">Patient</div><div class="v"><a [routerLink]="['/patients', s.patientId]">{{ s.patientCode }}</a> · {{ s.patientSex }}</div></div>
+      <div><div class="k">Age at collection</div><div class="v">
+        {{ s.patientAgeCategory === 'Exact' ? s.patientAgeYears + ' years' : (s.patientAgeCategory | enumLabel) }}</div></div>
+      <div><div class="k">Collected</div><div class="v">
+        @if (s.collectionDate) { {{ s.collectionDate | date: 'mediumDate' }} } @else { Day {{ s.collectionDayOfMonth }} (date not in source) }
+        {{ s.collectionTime.slice(0, 5) }}</div></div>
+      <div><div class="k">Collector</div><div class="v">{{ s.collectorCode ?? 'Not recorded' }}</div></div>
+      <div><div class="k">Specimen type</div><div class="v">{{ s.specimenType }}</div></div>
+      <div><div class="k">Draw site</div><div class="v">{{ s.drawSite ?? 'Not recorded' }}</div></div>
+      <div><div class="k">Source</div><div class="v">{{ s.datasetImportId ? 'Dataset import #' + s.datasetImportId : 'Entered in SampleSense' }}</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Orders and hemolysis results</h3>
+    <app-order-results [orders]="s.orders" (changed)="specimen.reload()" />
+  </div>
+
+  <div class="panel" *appHasRole="groups.managers">
+    <h3>Record verified laboratory outcome</h3>
+    <p class="muted small">Record only an outcome verified by the laboratory. It is never set automatically from a prediction or the rule-derived status.</p>
+    <div class="filters">
+      <mat-form-field><mat-label>Outcome</mat-label>
+        <mat-select [(ngModel)]="outcomeStatus">
+          <mat-option value="Accepted">Accepted</mat-option>
+          <mat-option value="Rejected">Rejected</mat-option>
+          <mat-option value="Pending">Pending</mat-option>
+          <mat-option value="NotApplicable">Not applicable</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="reason"><mat-label>Reason {{ outcomeStatus === 'Rejected' ? '(required)' : '(optional)' }}</mat-label>
+        <input matInput [(ngModel)]="outcomeReason" maxlength="250" />
+      </mat-form-field>
+      <button mat-flat-button (click)="saveOutcome()" [disabled]="!outcomeStatus || savingOutcome()">Record outcome</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>ML predictions</h3>
+      <button mat-flat-button *appHasRole="groups.labStaff" (click)="requestPrediction()" [disabled]="predicting()">
+        <mat-icon>insights</mat-icon> Request prediction
+      </button>
+    </div>
+    <p class="muted small">Predictions use collection-time information only (never the hemolysis index) and are stored with their model version.
+      They do not change results or outcomes.</p>
+    @if (predicting()) { <mat-progress-bar mode="indeterminate" /> }
+    @if (predictions.value()?.items?.length) {
+      <div class="table-wrap">
+        <table mat-table [dataSource]="predictions.value()!.items">
+          <ng-container matColumnDef="requested"><th mat-header-cell *matHeaderCellDef>Requested</th>
+            <td mat-cell *matCellDef="let p"><a [routerLink]="['/predictions', p.id]">{{ p.requestedAt | date: 'short' }}</a></td></ng-container>
+          <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let p"><app-status-chip kind="prediction" [value]="p.predictionStatus" /></td></ng-container>
+          <ng-container matColumnDef="risk"><th mat-header-cell *matHeaderCellDef>Predicted risk</th>
+            <td mat-cell *matCellDef="let p">@if (p.predictedRiskLevel) { <app-status-chip kind="risk" [value]="p.predictedRiskLevel" /> } @else { — }</td></ng-container>
+          <ng-container matColumnDef="probability"><th mat-header-cell *matHeaderCellDef>Probability</th>
+            <td mat-cell *matCellDef="let p">{{ p.riskProbability === null ? '—' : (p.riskProbability | percent: '1.1-1') }}</td></ng-container>
+          <ng-container matColumnDef="model"><th mat-header-cell *matHeaderCellDef>Model</th><td mat-cell *matCellDef="let p">{{ p.modelVersion ?? '—' }}</td></ng-container>
+          <ng-container matColumnDef="by"><th mat-header-cell *matHeaderCellDef>Requested by</th><td mat-cell *matCellDef="let p">{{ p.requestedByName }}</td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="predictionColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: predictionColumns"></tr>
+        </table>
+      </div>
+    } @else { <p class="muted">No predictions requested for this specimen.</p> }
+  </div>
+}

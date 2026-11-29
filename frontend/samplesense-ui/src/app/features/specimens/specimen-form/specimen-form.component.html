@@ -1,0 +1,78 @@
+<app-page-header title="Register specimen"
+  subtitle="Record the collection. Hemolysis results are entered after measurement; verified outcomes by a lab manager.">
+  <a mat-button routerLink="/specimens">Cancel</a>
+</app-page-header>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="panel">
+    <h3>Collection</h3>
+    <div class="form-grid">
+      <mat-form-field><mat-label>Specimen code</mat-label><input matInput formControlName="specimenCode" maxlength="50" /><mat-hint>{{ codeHint }}</mat-hint></mat-form-field>
+
+      <mat-form-field><mat-label>Patient code</mat-label>
+        <input matInput formControlName="patient" [matAutocomplete]="patientAuto" placeholder="Type 2+ characters" />
+        <mat-autocomplete #patientAuto [displayWith]="displayPatient">
+          @for (p of patientOptions(); track p.id) { <mat-option [value]="p">{{ p.patientCode }} · {{ p.sex }}</mat-option> }
+        </mat-autocomplete>
+        <mat-hint><a routerLink="/patients/new">Create a new patient</a></mat-hint>
+      </mat-form-field>
+
+      <mat-form-field><mat-label>Collector (optional)</mat-label>
+        <input matInput formControlName="collector" [matAutocomplete]="collectorAuto" placeholder="Type 2+ characters" />
+        <mat-autocomplete #collectorAuto [displayWith]="displayCollector">
+          @for (c of collectorOptions(); track c.id) { <mat-option [value]="c">{{ displayCollector(c) }}</mat-option> }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <mat-form-field><mat-label>Collection date</mat-label><input matInput type="date" formControlName="collectionDate" /></mat-form-field>
+      <mat-form-field><mat-label>Collection time</mat-label><input matInput type="time" formControlName="collectionTime" /></mat-form-field>
+
+      <mat-form-field><mat-label>Specimen type</mat-label>
+        <mat-select formControlName="specimenTypeId">@for (o of specimenTypes(); track o.id) { <mat-option [value]="o.id">{{ o.name }}</mat-option> }</mat-select>
+      </mat-form-field>
+      <mat-form-field><mat-label>Draw site (optional)</mat-label>
+        <mat-select formControlName="drawSiteId"><mat-option [value]="null">Not recorded</mat-option>
+          @for (o of drawSites(); track o.id) { <mat-option [value]="o.id">{{ o.name }}</mat-option> }</mat-select>
+      </mat-form-field>
+      <mat-form-field><mat-label>Nursing unit</mat-label>
+        <mat-select formControlName="nursingUnitId">@for (o of nursingUnits(); track o.id) { <mat-option [value]="o.id">{{ o.name }}</mat-option> }</mat-select>
+      </mat-form-field>
+      <mat-form-field><mat-label>Encounter type</mat-label>
+        <mat-select formControlName="encounterTypeId">@for (o of encounterTypes(); track o.id) { <mat-option [value]="o.id">{{ o.name }}</mat-option> }</mat-select>
+      </mat-form-field>
+      <mat-form-field><mat-label>Medical service</mat-label>
+        <mat-select formControlName="medicalServiceId">@for (o of medicalServices(); track o.id) { <mat-option [value]="o.id">{{ o.name }}</mat-option> }</mat-select>
+      </mat-form-field>
+
+      <mat-form-field><mat-label>Age reporting</mat-label>
+        <mat-select formControlName="patientAgeCategory">
+          @for (a of ageCategories; track a) { <mat-option [value]="a">{{ a === 'Under18' ? 'Under 18' : a === 'Over89' ? 'Over 89' : a }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      @if (form.controls.patientAgeCategory.value === 'Exact') {
+        <mat-form-field><mat-label>Age at collection (years)</mat-label>
+          <input matInput type="number" formControlName="patientAgeYears" min="0" max="120" />
+        </mat-form-field>
+      }
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Laboratory orders</h3>
+    <div formArrayName="orders">
+      @for (order of orders.controls; track order; let i = $index) {
+        <div class="order-row" [formGroupName]="i">
+          <mat-form-field><mat-label>Order code</mat-label><input matInput formControlName="orderCode" maxlength="50" /><mat-hint>{{ codeHint }}</mat-hint></mat-form-field>
+          <mat-form-field class="grow"><mat-label>Orderable</mat-label>
+            <mat-select formControlName="orderableId">@for (o of orderables(); track o.id) { <mat-option [value]="o.id">{{ o.name }}</mat-option> }</mat-select>
+          </mat-form-field>
+          <button mat-icon-button type="button" (click)="removeOrder(i)" [disabled]="orders.length === 1" aria-label="Remove order"><mat-icon>delete</mat-icon></button>
+        </div>
+      }
+    </div>
+    <button mat-stroked-button type="button" (click)="addOrder()"><mat-icon>add</mat-icon> Add order</button>
+  </div>
+
+  @if (serverErrors()) { <p class="error-text" role="alert">{{ serverErrors() }}</p> }
+  <button mat-flat-button type="submit" [disabled]="busy()"><mat-icon>save</mat-icon> Register specimen</button>
+</form>

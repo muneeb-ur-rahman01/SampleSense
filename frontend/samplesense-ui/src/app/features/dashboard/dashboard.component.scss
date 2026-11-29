@@ -1,0 +1,48 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 959px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+h3 {
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+
+.kv {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--mat-sys-outline-variant);
+  }
+}
+
+.muted,
+.footnote {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 13px;
+}
+
+.error {
+  color: #a4262c;
+}

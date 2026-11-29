@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+dist/
+.angular/
+node_modules/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Large or regenerated data and models (rebuild with clean_data.py / train_model.py)
+dataset/raw/*.csv
+dataset/processed/
+ml-service/models/model.joblib
+
+# IDE / OS
+.vs/
+.vscode/
+*.user
+Thumbs.db
+
+confidentail.txt

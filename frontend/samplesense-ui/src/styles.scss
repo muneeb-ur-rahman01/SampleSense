@@ -1,0 +1,136 @@
+@use '@angular/material' as mat;
+@use './styles/public'; // public pages: home, features, how it works, about
+
+// Material 3 theme: calm clinical blue.
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (plain-family: 'Roboto, "Segoe UI", Arial, sans-serif', brand-family: 'Roboto, "Segoe UI", Arial, sans-serif'),
+    density: -1,
+  ));
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Segoe UI', Arial, sans-serif;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+// ------------------------------------------------------------------ shared layout helpers
+.panel {
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+
+  mat-form-field {
+    width: 200px;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+
+  table {
+    width: 100%;
+  }
+
+  tr.clickable {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--mat-sys-surface-container);
+    }
+  }
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.note {
+  background: #e5f1fb;
+  color: #0b4170;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.warn-note {
+  background: #fff4ce;
+  color: #5c4300;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.error-text {
+  color: #a4262c;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 4px 16px;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px 24px;
+
+  .k {
+    font-size: 12px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .v {
+    font-weight: 500;
+  }
+}
+
+.snack-success {
+  --mat-snack-bar-container-color: #1e6b34;
+}
+
+.snack-error {
+  --mat-snack-bar-container-color: #a4262c;
+}
+
+.mono {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+}

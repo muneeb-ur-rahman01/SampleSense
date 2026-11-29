@@ -1,0 +1,16 @@
+.status {
+  text-align: center;
+  padding: 64px 16px;
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  p {
+    color: var(--mat-sys-on-surface-variant);
+    margin-bottom: 20px;
+  }
+}

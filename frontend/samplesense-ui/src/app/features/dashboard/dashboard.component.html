@@ -1,0 +1,71 @@
+<app-page-header title="Dashboard"
+  subtitle="Overview of specimens, rule-derived hemolysis status, verified outcomes and ML predictions.">
+  <button mat-stroked-button (click)="reload()"><mat-icon>refresh</mat-icon> Refresh</button>
+</app-page-header>
+
+@if (summary.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
+@if (loadError()) { <p class="error">{{ loadError() }}</p> }
+
+@if (data(); as d) {
+  <section class="cards">
+    <app-stat-card label="Specimens" [value]="(d.specimens | number) ?? ''" icon="science" [accent]="true"
+      [hint]="(d.orders | number) + ' orders · ' + (d.patients | number) + ' patients'" />
+    <app-stat-card label="Threshold exceeded (rule-derived)" [value]="(d.specimenHemolysisStatus.thresholdExceeded | number) ?? ''"
+      icon="bloodtype" [hint]="((d.specimenHemolysisStatus.exceededRate ?? 0) | percent: '1.2-2') + ' of specimens with a known status'" />
+    <app-stat-card label="Verified outcomes" [value]="(verifiedOutcomes() | number) ?? ''" icon="verified"
+      [hint]="(d.actualOutcomes.notRecorded | number) + ' specimens not verified yet'" />
+    <app-stat-card label="Active ML model" [value]="d.activeModelVersion ?? 'None'" icon="model_training"
+      [hint]="d.activeModelVersion ? 'Predictions are accepted from this version only' : 'Predictions cannot complete until a model is activated'" />
+  </section>
+
+  <section class="grid">
+    <mat-card>
+      <mat-card-header><mat-card-title>Specimen status (rule-derived)</mat-card-title>
+        <mat-card-subtitle>HI ≥ orderable threshold on any order · not a rejection decision</mat-card-subtitle></mat-card-header>
+      <mat-card-content>@if (statusChart(); as c) { <app-chart [config]="c" [height]="260" /> }</mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Exceeded rate by encounter type</mat-card-title>
+        <mat-card-subtitle>Share of specimens with a known status</mat-card-subtitle></mat-card-header>
+      <mat-card-content>@if (encounterChart(); as c) { <app-chart [config]="c" [height]="260" /> }</mat-card-content>
+    </mat-card>
+
+    <mat-card class="wide">
+      <mat-card-header><mat-card-title>Specimens and exceedances by collection day</mat-card-title></mat-card-header>
+      <mat-card-content>@if (dayChart(); as c) { <app-chart [config]="c" [height]="280" /> }</mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Top orderables by exceeded orders</mat-card-title></mat-card-header>
+      <mat-card-content>@if (orderableChart(); as c) { <app-chart [config]="c" [height]="300" /> }</mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Verified outcomes &amp; predictions</mat-card-title>
+        <mat-card-subtitle>Kept separate from rule-derived status</mat-card-subtitle></mat-card-header>
+      <mat-card-content>
+        <h3>Verified laboratory outcomes</h3>
+        <ul class="kv">
+          <li><span>Accepted</span><b>{{ d.actualOutcomes.accepted | number }}</b></li>
+          <li><span>Rejected</span><b>{{ d.actualOutcomes.rejected | number }}</b></li>
+          <li><span>Pending</span><b>{{ d.actualOutcomes.pending | number }}</b></li>
+          <li><span>Not applicable</span><b>{{ d.actualOutcomes.notApplicable | number }}</b></li>
+          <li><span>Not verified</span><b>{{ d.actualOutcomes.notRecorded | number }}</b></li>
+        </ul>
+        <h3>ML predictions</h3>
+        @if (d.predictionsByStatus.length === 0) { <p class="muted">No predictions requested yet.</p> }
+        <ul class="kv">
+          @for (p of d.predictionsByStatus; track p.name) { <li><span>{{ p.name | enumLabel }}</span><b>{{ p.count | number }}</b></li> }
+          @for (r of d.completedPredictionsByRiskLevel; track r.name) { <li><span>Risk: {{ r.name }}</span><b>{{ r.count | number }}</b></li> }
+        </ul>
+        <a mat-button routerLink="/predictions">Prediction history</a>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <p class="footnote">
+    {{ d.specimensWithSourceConflict | number }} specimens carry a source-data conflict flag.
+    @if (d.lastImportCompletedAt) { Last dataset import: {{ d.lastImportCompletedAt | date: 'medium' }}. }
+  </p>
+}
